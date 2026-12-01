@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YAKUZA-DEX // KAMI-NO-KAI POKÉMON VISUALIZER</title>
+  <link rel="stylesheet" href="css/yakuza-dex.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="kamon-badge">神之会</div>
+      <div>
+        <h1>YAKUZA-DEX // KAMI-NO-KAI</h1>
+        <p class="subtitle">Registre clandestin • Factions, Boosters &amp; Arènes de Rue</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Navigation principale">
+      <button type="button" class="nav-btn active" data-view="dex">Pokédex</button>
+      <button type="button" class="nav-btn" data-view="boosters">
+        Boosters (<span id="headerBoosterCount">10</span>/10)
+      </button>
+      <button type="button" class="nav-btn" data-view="studio">Studio Tenues</button>
+      <button type="button" class="nav-btn" data-view="arena">Arène Combat</button>
+      <button type="button" class="nav-btn" data-view="catalogs">Catalogues</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- VUE 1 : POKÉDEX & FICHE DÉTAILLÉE -->
+    <section id="view-dex" class="view-section active">
+      <div class="filter-bar">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Rechercher par nom ou #ID (ex: 6, dracaufeu, pikachu)..."
+          aria-label="Rechercher un Pokémon"
+        />
+        <select id="familyFilter" aria-label="Filtrer par famille">
+          <option value="ALL">Toutes les Familles</option>
+          <option value="Tetsu">Tetsu (Acier / Rue)</option>
+          <option value="Kage">Kage (Ombre / Nuit)</option>
+          <option value="Hi">Hi (Chaleur / Rage)</option>
+          <option value="Kaze">Kaze (Vitesse / Esprit)</option>
+          <option value="Kane">Kane (Argent / Influence)</option>
+        </select>
+        <select id="rankFilter" aria-label="Filtrer par rang">
+          <option value="ALL">Tous les Rangs</option>
+          <option value="Wakagashira">Wakagashira</option>
+          <option value="Kyodai">Kyodai</option>
+          <option value="Saiko-Komon">Saiko-Komon</option>
+          <option value="Oyabun">Oyabun</option>
+        </select>
+        <button type="button" id="favFilterBtn" class="btn-secondary">☆ Favoris</button>
+        <span id="dexStatusText" class="status-pill">Chargement...</span>
+      </div>
+
+      <div class="dex-layout">
+        <aside id="dexDetailPanel" class="detail-card">
+          <div class="detail-placeholder">Sélectionnez un membre dans le registre.</div>
+        </aside>
+
+        <div class="dex-grid-wrapper">
+          <div id="dexGrid" class="pokemon-grid"></div>
+          <div class="grid-actions">
+            <button type="button" id="loadMoreBtn" class="btn-primary">Charger plus de Pokémon</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : BOOSTERS (10 TOUTES LES 2 HEURES) -->
+    <section id="view-boosters" class="view-section">
+      <div class="panel-box">
+        <div class="booster-header">
+          <div>
+            <h2>Boosters Clandestins de Tenues</h2>
+            <p class="muted">10 boosters disponibles toutes les 2 heures • 5 factions de rue</p>
+          </div>
+          <div class="booster-meta">
+            <div class="stat-badge">Stock : <strong id="boosterStockText">10 / 10</strong></div>
+            <div class="stat-badge">Recharge : <strong id="boosterTimerText">Complet</strong></div>
+          </div>
+        </div>
+
+        <div class="booster-actions">
+          <button type="button" id="openOneBoosterBtn" class="btn-primary">Ouvrir 1 Booster</button>
+          <button type="button" id="openFiveBoostersBtn" class="btn-secondary">Ouvrir 5 Boosters</button>
+        </div>
+
+        <div id="boosterRevealZone" class="reveal-grid"></div>
+      </div>
+    </section>
+
+    <!-- VUE 3 : STUDIO D'ESSAYAGE PERSONNALISÉ -->
+    <section id="view-studio" class="view-section">
+      <div class="panel-box">
+        <h2>Studio d'Essayage Hors Combat</h2>
+        <p class="muted">Équipez un Pokémon avec une tenue débloquée et visualisez l'aperçu en direct sur Canvas.</p>
+
+        <div class="studio-layout">
+          <div class="studio-controls">
+            <label for="studioPokemonSelect">Pokémon cible</label>
+            <select id="studioPokemonSelect"></select>
+
+            <label for="studioOutfitSelect">Tenue débloquée</label>
+            <select id="studioOutfitSelect"></select>
+
+            <div class="toggle-row">
+              <label><input type="checkbox" id="studioShinyToggle" /> Shiny</label>
+              <label><input type="checkbox" id="studioHeatToggle" /> Heat Mode</label>
+            </div>
+
+            <button type="button" id="equipOutfitBtn" class="btn-primary">Équiper cette tenue</button>
+            <button type="button" id="unequipOutfitBtn" class="btn-secondary">Retirer la tenue</button>
+
+            <div id="studioOutfitInfo" class="info-box"></div>
+          </div>
+
+          <div class="studio-preview">
+            <canvas id="studioCanvas" width="420" height="340" role="img" aria-label="Aperçu du Pokémon avec tenue"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 4 : ARÈNE DE COMBAT STYLE RPG -->
+    <section id="view-arena" class="view-section">
+      <div class="panel-box">
+        <div class="arena-top-bar">
+          <div>
+            <h2>Arène de Rue — Simulation RPG</h2>
+            <p class="muted">Choisissez vos combattants, leurs tenues et le district urbain.</p>
+          </div>
+
+          <div class="arena-controls-inline">
+            <select id="arenaDistrictSelect" aria-label="Choisir le quartier de combat">
+              <option value="tokyo">Tokyo — Kamuro-Cho</option>
+              <option value="paris">Paris — Rue du Nord</option>
+              <option value="miami">Miami — Vice Boulevard</option>
+            </select>
+
+            <select id="arenaSpeedSelect" aria-label="Vitesse d'animation">
+              <option value="1">Vitesse 1x</option>
+              <option value="1.5">Vitesse 1.5x</option>
+              <option value="2">Vitesse 2x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="combatants-setup">
+          <div class="fighter-card">
+            <h3>Combattant A (Coin Gauche)</h3>
+            <input type="search" id="fighterASearch" placeholder="Filtrer Combattant A..." />
+            <select id="fighterASelect"></select>
+            <select id="fighterAOutfit"></select>
+            <div class="hp-meter">
+              <div class="meter-label">PV : <span id="hpAText">100/100</span></div>
+              <div class="meter-track"><div id="hpABar" class="meter-fill hp-fill" style="width: 100%"></div></div>
+              <div class="meter-label">HEAT : <span id="heatAText">0%</span></div>
+              <div class="meter-track"><div id="heatABar" class="meter-fill heat-fill" style="width: 0%"></div></div>
+            </div>
+          </div>
+
+          <div class="fighter-card">
+            <h3>Combattant B (Coin Droit)</h3>
+            <input type="search" id="fighterBSearch" placeholder="Filtrer Combattant B..." />
+            <select id="fighterBSelect"></select>
+            <select id="fighterBOutfit"></select>
+            <div class="hp-meter">
+              <div class="meter-label">PV : <span id="hpBText">100/100</span></div>
+              <div class="meter-track"><div id="hpBBar" class="meter-fill hp-fill" style="width: 100%"></div></div>
+              <div class="meter-label">HEAT : <span id="heatBText">0%</span></div>
+              <div class="meter-track"><div id="heatBBar" class="meter-fill heat-fill" style="width: 0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="battle-actions">
+          <button type="button" id="startAutoBattleBtn" class="btn-primary">Combat Automatique</button>
+          <button type="button" id="stepBattleBtn" class="btn-secondary">Tour Suivant</button>
+          <button type="button" id="replayMoveBtn" class="btn-secondary">Rejouer Dernière Attaque</button>
+          <button type="button" id="randomMatchupBtn" class="btn-secondary">Duel Aléatoire</button>
+          <button type="button" id="resetBattleBtn" class="btn-secondary">Réinitialiser</button>
+        </div>
+
+        <canvas id="arenaCanvas" width="900" height="420" role="img" aria-label="Arène de combat Pokémon"></canvas>
+
+        <div id="battleLog" class="battle-log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- VUE 5 : CATALOGUES (POKÉMON, TENUES, ARÈNES) -->
+    <section id="view-catalogs" class="view-section">
+      <div class="panel-box">
+        <h2>Catalogue des 20 Tenues de Gang</h2>
+        <div id="outfitsCatalogGrid" class="catalog-grid"></div>
+      </div>
+
+      <div class="panel-box">
+        <h2>Visualiseur des 3 Arènes (Hors Combat)</h2>
+        <div id="arenasCatalogGrid" class="arenas-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
